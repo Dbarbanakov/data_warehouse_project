@@ -4,7 +4,7 @@ Create Database and Schemas
 ==============================================
 
 Script Purpose:
-    This script checks if the datase exists - 'DataWarehouse',
+    This script checks if the datase exists - 'data_warehouse',
     if it does, it drops the database,
     else creates a new database.
     Additionally the script sets three schemas -
@@ -15,20 +15,19 @@ WARNING:
 """
 
 from psycopg import connect
-from psycopg.sql import SQL, Identifier
+from psycopg.sql import SQL, Identifier, Literal
 from utils.utils import get_conn_params, DB_NAME
 
 
 # 1️⃣ Connect to admin database (postgres) with autocommit
-non_transactional_connection = connect(**get_conn_params("postgres"))
-non_transactional_connection.autocommit = True
-# with connect(**get_conn_params()) as connection:
-#     connection.autocommit = True
+non_transactional_connection = connect(
+    **get_conn_params("postgres"), autocommit=True)
+
 with non_transactional_connection.cursor() as cursor:
 
     # Check if database exists
-    cursor.execute(
-        f"SELECT 1 FROM pg_database WHERE datname = '{DB_NAME}';")
+    cursor.execute(SQL("SELECT 1 FROM pg_database WHERE datname = {};").format(
+        Literal(DB_NAME)))
     exists = cursor.fetchone() is not None
 
     if exists:
